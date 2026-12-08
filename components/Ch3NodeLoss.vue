@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * R2-E small multiples: held-out loss when a frozen pretrained MoE routes by
- * the L2 norm at each of the 5 pause nodes, one panel per model, each with
- * its own y scale. The original router and uniform random routing are drawn
- * as labelled reference lines. Panels reveal with `:at="$clicks"`.
+ * the L2 norm at each of the 5 pause nodes, one bar group per model, each with
+ * its own y scale (zero-based). The original router and uniform random routing
+ * are drawn as reference lines labelled at the right edge. Panels reveal with `:at="$clicks"`.
  */
 const props = withDefaults(defineProps<{
   at?: number
@@ -23,8 +23,8 @@ const PANELS = [
     loss: [2.520, 2.338, 2.122, 2.108, 2.087],
     router: 1.928,
     random: 3.682,
-    domain: [1.5, 4] as [number, number],
-    ticks: [2, 3, 4],
+    domain: [0, 4] as [number, number],
+    ticks: [0, 2, 4],
   },
   {
     name: 'OLMoE-1B-7B',
@@ -51,21 +51,21 @@ const PANELS = [
 const GAP = 34
 const PW = (props.width - GAP * 2) / 3
 const AXIS_W = 30
+const LABEL_W = 56
+const PLOT_X0 = AXIS_W + 4
+const PLOT_X1 = PW - LABEL_W
+const BAND = (PLOT_X1 - PLOT_X0) / NODES.length
+const BAR_W = BAND * 0.66
 const PLOT_TOP = 62
 const PLOT_H = 190
 const H = PLOT_TOP + PLOT_H + 30
 
 function px(i: number) {
-  const inner = PW - AXIS_W - 18
-  return AXIS_W + 14 + (i / (NODES.length - 1)) * inner
+  return PLOT_X0 + BAND * (i + 0.5)
 }
 
 function py(v: number, d: [number, number]) {
   return PLOT_TOP + PLOT_H - ((v - d[0]) / (d[1] - d[0])) * PLOT_H
-}
-
-function path(p: typeof PANELS[number]) {
-  return p.loss.map((v, i) => `${i ? 'L' : 'M'}${px(i)},${py(v, p.domain)}`).join(' ')
 }
 </script>
 
@@ -83,22 +83,31 @@ function path(p: typeof PANELS[number]) {
 
       <!-- y axis -->
       <g v-for="t in p.ticks" :key="t">
-        <line :x1="AXIS_W + 4" :x2="PW" :y1="py(t, p.domain)" :y2="py(t, p.domain)" stroke="var(--viz-grid)" />
+        <line :x1="PLOT_X0" :x2="PLOT_X1" :y1="py(t, p.domain)" :y2="py(t, p.domain)" stroke="var(--viz-grid)" />
         <text :x="AXIS_W" :y="py(t, p.domain)" text-anchor="end" dominant-baseline="central" class="nl-tick">{{ t }}</text>
       </g>
 
-      <!-- references -->
-      <line :x1="AXIS_W + 4" :x2="PW" :y1="py(p.router, p.domain)" :y2="py(p.router, p.domain)" stroke="var(--viz-blue)" stroke-width="2" />
-      <text :x="AXIS_W + 8" :y="py(p.router, p.domain) - 6" class="nl-ref">原 router {{ p.router.toFixed(3) }}</text>
-      <line :x1="AXIS_W + 4" :x2="PW" :y1="py(p.random, p.domain)" :y2="py(p.random, p.domain)" stroke="var(--viz-gray)" stroke-width="2" stroke-dasharray="5 4" />
-      <text :x="AXIS_W + 8" :y="py(p.random, p.domain) - 6" class="nl-ref">隨機 {{ p.random.toFixed(3) }}</text>
-
       <!-- norm routing at the 5 nodes -->
-      <path :d="path(p)" fill="none" stroke="var(--viz-orange)" stroke-width="2" />
       <g v-for="(v, i) in p.loss" :key="i">
-        <circle :cx="px(i)" :cy="py(v, p.domain)" r="4.5" fill="var(--viz-orange)" stroke="white" stroke-width="1.5" />
-        <text :x="px(i)" :y="py(v, p.domain) - 10" text-anchor="middle" class="nl-val">{{ v.toFixed(3) }}</text>
+        <rect
+          :x="px(i) - BAR_W / 2" :y="py(v, p.domain)"
+          :width="BAR_W" :height="PLOT_TOP + PLOT_H - py(v, p.domain)"
+          fill="var(--viz-orange)"
+        />
+        <text :x="px(i)" :y="py(v, p.domain) - 6" text-anchor="middle" class="nl-val">{{ v.toFixed(2) }}</text>
       </g>
+
+      <!-- references -->
+      <line :x1="PLOT_X0" :x2="PLOT_X1" :y1="py(p.router, p.domain)" :y2="py(p.router, p.domain)" stroke="var(--viz-blue)" stroke-width="2" />
+      <text :x="PLOT_X1 + 6" :y="py(p.router, p.domain)" class="nl-ref">
+        <tspan :x="PLOT_X1 + 6" dy="-0.2em">原 router</tspan>
+        <tspan :x="PLOT_X1 + 6" dy="1.2em">{{ p.router.toFixed(3) }}</tspan>
+      </text>
+      <line :x1="PLOT_X0" :x2="PLOT_X1" :y1="py(p.random, p.domain)" :y2="py(p.random, p.domain)" stroke="var(--viz-gray)" stroke-width="2" stroke-dasharray="5 4" />
+      <text :x="PLOT_X1 + 6" :y="py(p.random, p.domain)" class="nl-ref">
+        <tspan :x="PLOT_X1 + 6" dy="-0.2em">隨機</tspan>
+        <tspan :x="PLOT_X1 + 6" dy="1.2em">{{ p.random.toFixed(3) }}</tspan>
+      </text>
 
       <!-- nodes -->
       <text

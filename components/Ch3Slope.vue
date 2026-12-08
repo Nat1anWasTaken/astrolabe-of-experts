@@ -25,10 +25,10 @@ const LINES = [
 
 <template>
   <svg class="sl" :viewBox="`0 0 ${width} ${TOP + PH + 40}`" :width="width" role="img">
-    <text :x="XL" :y="TOP - 28" text-anchor="middle" class="sl-col">下游自由重路由</text>
-    <text :x="XR" :y="TOP - 28" text-anchor="middle" class="sl-col">凍結下游路由</text>
+    <text :x="XL" :y="TOP - 28" text-anchor="middle" class="sl-col">後面各層可換專家</text>
+    <text :x="XR" :y="TOP - 28" text-anchor="middle" class="sl-col">後面各層不能換</text>
 
-    <text x="112" :y="TOP - 28" text-anchor="end" class="sl-tick">相關</text>
+    <text x="112" :y="TOP - 28" text-anchor="end" class="sl-tick">一致度</text>
     <g v-for="t in [0.2, 0.6, 1]" :key="t">
       <line x1="120" :x2="XR + 40" :y1="y(t)" :y2="y(t)" stroke="var(--viz-grid)" />
       <text x="112" :y="y(t)" text-anchor="end" dominant-baseline="central" class="sl-tick">{{ t }}</text>

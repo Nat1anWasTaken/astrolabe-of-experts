@@ -32,7 +32,7 @@ const TEXT: Record<NodeId, { what: string, trade: string, use?: string }> = {
   inter: {
     what: 'gate 與 up 兩支相乘後的中間層',
     trade: '偏貴，兩支都得先算完',
-    use: 'Ch4 的 UoE 在這裡取前 16 維評分',
+    use: '後面的 UoE 在這裡取前 16 維評分',
   },
   out: {
     what: '專家的最終輸出',
