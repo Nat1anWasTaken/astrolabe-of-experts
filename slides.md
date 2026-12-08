@@ -47,11 +47,3 @@ src: ./pages/ch4.md
 ---
 src: ./pages/ch5.md
 ---
-
----
-src: ./pages/ch6.md
----
-
----
-src: ./pages/ch7.md
----

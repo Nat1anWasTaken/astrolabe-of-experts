@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /**
- * The talk's route: Ch1–Ch7 on one line, grouped by the question each part
- * answers. Ch0 shows it large; every section divider shows it small with the
+ * The talk's route: Ch1–Ch5 on one line. Ch0 shows it large; every section divider shows it small with the
  * current chapter lit. With `vt`, consecutive slides morph the map in place.
  *
  *   <RoadMap />                          overview, all chapters equal
@@ -10,54 +9,40 @@
  */
 import { computed } from 'vue'
 
-type Ch = 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'ch6' | 'ch7'
+type Ch = 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5'
 
 const props = withDefaults(defineProps<{
   current?: Ch | null
   dark?: boolean
-  /** Show the question each part answers */
-  questions?: boolean
   /** Reveal parts up to this index (0 = first part only) */
   at?: number
   vt?: boolean
 }>(), {
   current: null,
   dark: false,
-  questions: true,
   at: 99,
   vt: false,
 })
 
-const PARTS: { q: string, chapters: { id: Ch, label: string, codes: string }[] }[] = [
+const PARTS: { chapters: { id: Ch, label: string, codes: string }[] }[] = [
   {
-    q: '',
-    chapters: [{ id: 'ch1', label: '共同語言', codes: 'MoE 與量尺' }],
+    chapters: [{ id: 'ch1', label: '共同語言', codes: '' }],
   },
   {
-    q: '學一個 router 值多少？',
-    chapters: [{ id: 'ch2', label: '14 種 router', codes: '建立比較座標' }],
+    chapters: [{ id: 'ch2', label: 'Routing 方式\n大橫評！', codes: '' }],
   },
   {
-    q: '拿掉 router 可行嗎？',
-    chapters: [
-      { id: 'ch3', label: 'AoE 的前提', codes: 'norm 可信嗎？' },
-      { id: 'ch4', label: '架構補救', codes: '補得回差距嗎？' },
-    ],
+    chapters: [{ id: 'ch3', label: 'Autonomy of Experts /\nUnion of Experts', codes: '' }],
   },
   {
-    q: '更準的平衡目標，為何更差？',
-    chapters: [
-      { id: 'ch5', label: '平衡的意外', codes: '更平衡卻更差' },
-      { id: 'ch6', label: '六個可能原因', codes: '排除與修正' },
-    ],
+    chapters: [{ id: 'ch4', label: 'Load Balancing\nwith Auxiliary Loss', codes: '' }],
   },
   {
-    q: '',
-    chapters: [{ id: 'ch7', label: '結論與下一步', codes: '' }],
+    chapters: [{ id: 'ch5', label: '結論與下一步', codes: '' }],
   },
 ]
 
-const order: Ch[] = ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7']
+const order: Ch[] = ['ch1', 'ch2', 'ch3', 'ch4', 'ch5']
 const currentIdx = computed(() => (props.current ? order.indexOf(props.current) : -1))
 
 function state(id: Ch) {
@@ -77,7 +62,6 @@ function state(id: Ch) {
       :class="{ hidden: pi > at }"
       :style="{ gridColumn: `span ${part.chapters.length}` }"
     >
-      <div v-if="questions" class="rm-q">{{ part.q }}</div>
       <div class="rm-chapters">
         <div v-for="c in part.chapters" :key="c.id" class="rm-ch" :class="`rm-${state(c.id)}`">
           <div class="rm-bar" />
@@ -92,7 +76,7 @@ function state(id: Ch) {
 <style scoped>
 .roadmap {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: 1fr 1.1fr 1.8fr 1.7fr 1fr;
   column-gap: 0.7rem;
   width: 100%;
   color: var(--google-ink);
@@ -108,16 +92,6 @@ function state(id: Ch) {
 
 .rm-part.hidden {
   opacity: 0;
-}
-
-.rm-q {
-  display: flex;
-  align-items: flex-end;
-  min-height: 2.6em;
-  color: var(--google-muted);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.3;
 }
 
 .rm-chapters {
@@ -141,9 +115,10 @@ function state(id: Ch) {
 }
 
 .rm-label {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.3;
+  white-space: pre-line;
 }
 
 .rm-codes {
@@ -172,7 +147,6 @@ function state(id: Ch) {
   color: white;
 }
 
-.dark .rm-q,
 .dark .rm-codes {
   color: rgba(255, 255, 255, 0.78);
 }
