@@ -33,7 +33,7 @@ const base = [
   { id: 'F2', label: '凍結隨機 router', sub: 'F2', value: 3.0316, tone: 'gray', step: 0, z: '' },
   { id: 'R2', label: 'AoE', sub: 'R2', value: 3.0321, tone: 'orange', step: 3, z: '' },
   { id: 'R3', label: '線上分群 router', sub: 'R3', value: 3.0407, tone: 'gray', step: 3, z: '' },
-  { id: 'F1', label: '按詞固定分派', sub: 'F1', value: 3.1080, tone: 'gray', step: 0, z: '' },
+  { id: 'F1', label: '按 Token ID 分派', sub: 'F1', value: 3.1080, tone: 'gray', step: 0, z: '' },
 ] as const
 
 const TOP6 = ['A2', 'R1', 'B1', 'O1', 'B0', 'B2']
@@ -59,6 +59,7 @@ const rows = computed(() => base.map(r => ({
     :label-width="220"
     :value-width="150"
     :width="860"
+    axis-label="held-out loss（nats/token），越左越好"
     :vt="vt"
   />
 </template>

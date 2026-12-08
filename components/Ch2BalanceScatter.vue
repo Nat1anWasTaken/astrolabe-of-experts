@@ -29,7 +29,7 @@ const points = [
   { id: 'F2', x: 0.109, y: 3.0316, tone: 'gray', label: '凍結隨機', sub: 'F2', labelStep: 0, dx: -10, dy: -10, anchor: 'end' },
   { id: 'R2', x: 0.685, y: 3.0321, tone: 'orange', label: 'AoE', sub: 'R2', labelStep: 1, dx: -10, dy: 16, anchor: 'end' },
   { id: 'R3', x: 0.675, y: 3.0407, tone: 'gray', label: '線上分群', sub: 'R3', labelStep: 1, dx: -10, anchor: 'end' },
-  { id: 'F1', x: 0.007, y: 3.1080, tone: 'gray', label: '按詞固定分派 3.1080', sub: 'F1', labelStep: 0, dx: 10, dy: 0 },
+  { id: 'F1', x: 0.007, y: 3.1080, tone: 'gray', label: '按 Token ID 分派 3.1080', sub: 'F1', labelStep: 0, dx: 10, dy: 0 },
   { id: 'R2L0', x: 7.0, y: 3.0321, tone: 'orange', hollow: true, step: 3, label: 'AoE 第 0 層', labelStep: 3, dx: 0, dy: -18, anchor: 'end' },
 ]
 
@@ -57,7 +57,7 @@ const fmt = (v: number) => (v >= 1 ? String(v) : String(v))
     :y-domain="[2.995, 3.045]"
     :y-ticks="[3.00, 3.01, 3.02, 3.03, 3.04]"
     :y-decimals="2"
-    x-label="MaxVio，越右越不平衡（對數刻度）"
+    x-label="整體 MaxVio（12 層平均），越右越不平衡，對數刻度"
     y-label="held-out loss（越低越好）"
     :at="at"
     :highlight="highlight"

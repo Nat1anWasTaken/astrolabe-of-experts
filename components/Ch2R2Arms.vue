@@ -36,6 +36,7 @@ const rows = computed(() => (props.fixOnly ? allRows.slice(0, 4) : allRows))
     :label-width="330"
     :value-width="80"
     :width="860"
+    axis-label="held-out loss（nats，越左越好）"
     :vt="vt"
   />
 </template>
