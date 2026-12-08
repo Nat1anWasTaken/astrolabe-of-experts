@@ -1,0 +1,189 @@
+/*
+ * Deck-level tokens and motion. Theme tokens live in theme/styles/theme.css.
+ *
+ * Chart colours encode identity, the same entity keeps the same colour on
+ * every slide (validated with the dataviz palette checker, light surface):
+ *   --viz-blue    B1 and other learned linear routers
+ *   --viz-orange  AoE family (R2 and its variants)
+ *   --viz-red     Soft-load / a regression
+ *   --viz-green   hard-STE / a fix
+ *   --viz-ink     the reference arm inside a family (Aux 1e-2)
+ *   --viz-gray    non-learned controls (F1, F2) and everything else
+ * Never put red and orange in the same chart.
+ */
+:root {
+  --viz-blue: #1a73e8;
+  --viz-orange: #e8710a;
+  --viz-red: #d93025;
+  --viz-green: #188038;
+  --viz-ink: #3c4043;
+  --viz-gray: #9aa0a6;
+  --viz-faint: #dadce0;
+  --viz-grid: #e8eaed;
+  --viz-band: #f1f3f4;
+  --viz-blue-soft: #e8f0fe;
+  --viz-orange-soft: #feefe3;
+  --viz-red-soft: #fce8e6;
+  --viz-green-soft: #e6f4ea;
+  --viz-text: #202124;
+  --viz-text-muted: #5f6368;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-morph: 520ms;
+  --dur-step: 320ms;
+}
+
+/* ---------- Slide-to-slide motion (View Transitions API) ----------
+ * The slide body cross-fades with a small shift in the direction of travel.
+ * Elements that carry a `view-transition-name` (shared diagrams, charts,
+ * hypothesis tiles) morph in place instead, so a figure that stays on screen
+ * across two slides never blinks.
+ */
+.slidev-page {
+  view-transition-name: deck-slide;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--dur-morph);
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-old(deck-slide) {
+  animation: deck-out 200ms var(--ease-exit) both;
+}
+
+::view-transition-new(deck-slide) {
+  animation: deck-in 360ms var(--ease-standard) 80ms both;
+}
+
+html:has(#slideshow.slidev-nav-go-backward)::view-transition-old(deck-slide) {
+  animation-name: deck-out-back;
+}
+
+html:has(#slideshow.slidev-nav-go-backward)::view-transition-new(deck-slide) {
+  animation-name: deck-in-back;
+}
+
+@keyframes deck-out {
+  to { opacity: 0; transform: translateX(-12px); }
+}
+@keyframes deck-in {
+  from { opacity: 0; transform: translateX(16px); }
+}
+@keyframes deck-out-back {
+  to { opacity: 0; transform: translateX(12px); }
+}
+@keyframes deck-in-back {
+  from { opacity: 0; transform: translateX(-16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- Click steps ----------
+ * Revealed items fade in place. No slide-ins: the position of a thing on the
+ * slide is part of its meaning.
+ */
+.slidev-vclick-target {
+  transition: opacity var(--dur-step) var(--ease-standard);
+}
+
+.slidev-vclick-hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Dim instead of hide: v-click="[a,b]" keeps items visible, `.dim-after` greys them */
+.is-dim {
+  opacity: 0.32;
+  transition: opacity var(--dur-step) var(--ease-standard);
+}
+
+/* ---------- Small utilities used across chapters ---------- */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--google-muted);
+}
+
+.small {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.tiny {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mono {
+  font-family: var(--slidev-code-font-family);
+}
+
+/* Inline tone swatch next to a label, used instead of colouring text */
+.sw {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.35em;
+  border-radius: 999px;
+  vertical-align: 0.05em;
+}
+.sw.blue { background: var(--viz-blue); }
+.sw.orange { background: var(--viz-orange); }
+.sw.red { background: var(--viz-red); }
+.sw.green { background: var(--viz-green); }
+.sw.ink { background: var(--viz-ink); }
+.sw.gray { background: var(--viz-gray); }
+
+/* Compact tables for dense result slides */
+.slidev-layout table.compact,
+.slidev-layout .compact table {
+  font-size: 16px;
+}
+.slidev-layout .compact th,
+.slidev-layout .compact td {
+  padding: 0.42rem 0.7rem;
+}
+.slidev-layout td.r,
+.slidev-layout th.r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* KaTeX display math: keep it from dominating the slide */
+.slidev-layout .katex-display {
+  margin: 0.8rem 0;
+}
+.slidev-layout .katex {
+  font-size: 1.05em;
+}
+
+/* Page number, bottom right (global-bottom.vue) */
+.deck-page-no {
+  position: absolute;
+  right: 1.4rem;
+  bottom: 0.9rem;
+  color: var(--google-gray);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* figure-side centres its text column by default, which drops the title
+   below the line every other slide uses. Keep titles on one line. */
+.slidev-layout.figure-side .google-figure-text {
+  align-self: start;
+}
+
+/* Two-line titles split evenly instead of leaving one or two characters behind */
+.slidev-layout h1 {
+  text-wrap: balance;
+}

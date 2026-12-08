@@ -1,180 +1,57 @@
 ---
 theme: ./theme
-title: 簡報標題
+title: MoE Routing 研究週報
 colorSchema: light
 aspectRatio: 16/9
 canvasWidth: 980
-exportFilename: slides
+exportFilename: moe-routing-weekly
+transition: view-transition
 layout: cover
-kicker: 課程名稱 · 第 X 週
-team: 第 X 組
-members:
-  - 組員一
-  - 組員二
-meta: 2026.11.11
+meta: Cerulean Labs · 2026-12-08
 ---
 
-# 簡報標題
+# Mixture of Experts Routing 研究週報
 
-一句話說明這份簡報要回答的問題
+28 組實驗、6 組跨實驗分析，全在同一個小模型上
 
 <!--
-這份 slides.md 是版面範例，每一頁示範一種 layout。開新簡報時整份換掉即可。
+大家好，今天報告這一週 MoE routing 的實驗。
+
+先講範圍：一共 28 組實驗，加上 6 組把多個實驗放在一起看的分析。全部跑在我們自己的小模型平台上，總參數大約 6 億，訓練量 10B 或 2.5B tokens。所以今天所有結論都只在這個尺度成立，我不會把它外推到大模型。
+
+再說清楚定位：前半段是內部用的基礎對照，目的是建立一個大家共用的比較座標，不是對外發表等級的橫評。某個方法在這裡沒有觀察到優勢，不等於原論文被證偽。哪些結論已經確定、哪些只是少量 seed 的初步篩選，我會逐一標出來。
+
+我預設大家都沒有 MoE routing 的背景，所以前 10 分鐘先建立共同語言。下一頁先講 Sparse MoE 是什麼。
 -->
 
 ---
-layout: section
-kicker: Part 1
+src: ./pages/ch0.md
 ---
 
-# 章節標題
-
-章節的一句話摘要
-
+---
+src: ./pages/ch1.md
 ---
 
-# 一般內容頁
-
-標題下的第一段會變成副標
-
-- 重點一，搭配 `inline code`
-- 重點二，[連結](https://sli.dev)
-- 重點三
-
-> 結論或補充說明放在引用區塊，會變成細線下的灰字
-
 ---
-layout: three-cards
-cardColors: [blue, red, green]
-cardNumbers: ['01', '02', '03']
+src: ./pages/ch2.md
 ---
 
-# 三個重點
-
-::card1::
-
-### 第一點
-
-一兩句說明
-
-::card2::
-
-### 第二點
-
-一兩句說明
-
-::card3::
-
-### 第三點
-
-一兩句說明
-
 ---
-layout: two-cols-callout
-calloutKicker: Takeaway
+src: ./pages/ch3.md
 ---
 
-# 左邊內容，右邊結論
-
-::left::
-
-- 左欄放論述或條列
-- 第二點
-- 第三點
-
-::right::
-
-## 右欄放一句結論
-
 ---
-layout: figure
-kicker: Part 1 · 章節標題
+src: ./pages/ch4.md
 ---
 
-# 圖表頁
-
-圖表放在 `::figure::`，資料來源放在 `::source::`
-
-::figure::
-
-<img src="/images/placeholder.svg" class="h-64" alt="">
-
-圖說文字
-
-::source::
-
-資料來源：作者（年份）《出處》
-
 ---
-layout: figure-side
-figureWidth: 50%
+src: ./pages/ch5.md
 ---
 
-# 左文右圖
-
-- 文字放左邊
-- 圖放在 `::figure::`
-
-::figure::
-
-<img src="/images/placeholder.svg" class="h-80" alt="">
-
 ---
-layout: image-right
-image: /images/placeholder.svg
-kicker: Image
+src: ./pages/ch6.md
 ---
 
-# 半版圖片
-
-右半邊是 `image`，左半邊是內容
-
-::callout::
-
-### Callout
-
-補充說明卡片
-
 ---
-layout: fact
-kicker: 關鍵數字
+src: ./pages/ch7.md
 ---
-
-# 42%
-
-一句話說明這個數字
-
----
-layout: statement
----
-
-# 一句主張，
-*重點用斜體標成藍色*
-
----
-layout: quote
----
-
-# 引言放在這裡，最多兩三行。
-
-作者，《出處》
-
----
-layout: alert
-kicker: Warning
----
-
-# 注意事項
-
-需要特別提醒的內容
-
----
-layout: end
-kicker: Thanks
----
-
-# 謝謝聆聽
-
-<div class="google-qr-row">
-  <QrCode url="https://sli.dev/" label="Slidev" size="9rem" />
-</div>
