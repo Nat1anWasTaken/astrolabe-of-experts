@@ -2,9 +2,7 @@
 layout: section
 ---
 
-# 五個旋鈕與一把量尺
-
-後面每一章都用得到的共同語言：一層 MoE 的設計選擇、負載平衡怎麼量、主基準是誰，以及差多少才算真的不同。
+# 共同語言
 
 <div class="mt-10">
   <RoadMap current="ch1" dark vt />
@@ -135,40 +133,42 @@ $\text{MaxVio} = \max_e \dfrac{\text{load}_e}{\overline{\text{load}}} - 1 \qquad
 
 CV² 是變異數除以平均的平方，看的是整體的離散程度，0 也代表完全均勻。一個看最壞的那一位，一個看整體。崩潰時 CV² 也剛好是 7，這是我從定義推的，不是實驗數字。
 
-下一頁看兩種讓負載平均的做法。
+下一頁看兩種讓負載平均的做法，以及我們的主基準。
 -->
 
 ---
 layout: default
-clicks: 1
+clicks: 2
 ---
 
-# 兩種讓負載平均的做法
+# 兩種平衡做法：經典配方 B0 與主基準 B1
 
 <MoeBlock
   vt="moe-block"
-  :width="600"
+  :width="540"
   :labels="{ scoring: '打分 Scoring', selection: '選擇 Selection', combine: '合併 Combine', balance: '負載平衡 Balancing', signal: '學習訊號 Learning signal' }"
   :variant="$clicks < 1 ? 'b0' : 'b1'"
 />
 
 <div class="bal">
-  <div :class="{ 'is-dim': $clicks >= 1 }">
+  <div :class="{ 'is-dim': $clicks === 1 }">
     <h4><span class="sw gray" />經典配方 B0（Switch、GShard）</h4>
-    <p>在總 loss 裡多加一項 <b>Aux loss</b>：負載越不平均，這項越大。它的梯度和語言模型的梯度一起更新 router，把 token 推向較閒的專家。</p>
+    <p><b>softmax</b> 打分，32 個分數互相競爭。平衡靠 <b>Aux loss</b>：總 loss 多加一項，負載越不平均越大；它的梯度和語言模型的梯度一起更新 router。</p>
   </div>
   <div v-click="1">
     <h4><span class="sw blue" />主基準 B1（DeepSeek-V3）</h4>
-    <p>不加 loss。每位專家有一個 <b>bias</b>，只在挑 Top-4 時加到分數上；每一步把太忙的專家調低、太閒的調高。router 只從語言模型 loss 學。</p>
+    <p><b>sigmoid</b> 打分，各專家分數獨立。平衡靠 <b>bias</b>：只在挑 Top-4 時加到分數上，每一步把太忙的專家調低、太閒的調高；router 只從語言模型 loss 學。</p>
   </div>
 </div>
+
+<p v-click="2" class="bal-note">之後每種方法的成績，都寫成和 B1 的差距。B0 相對 B1 同時換了打分和平衡，兩者的差距不能歸給其中任何一項。</p>
 
 <style>
 .bal {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2.4rem;
-  margin-top: 0.6rem;
+  margin-top: 0.4rem;
 }
 .bal h4 {
   margin: 0 0 0.3rem;
@@ -180,70 +180,25 @@ clicks: 1
   font-size: 17px;
   line-height: 1.5;
 }
-</style>
-
-<!--
-這頁回答：怎麼讓 token 平均分給各位專家。業界有兩種主流做法，也就是我們的兩個基準。
-
-先看 B0，Switch Transformer 和 GShard 的經典配方。它在總 loss 裡多加一項 Aux loss，負載越不平均，這一項越大。重點在圖下方那條線：這個平衡 loss 的梯度直接流進 router 的權重。也就是說 router 一邊學怎麼分派才能降低語言模型的 loss，一邊被平衡目標拉著走，兩股力量可能互相拉扯。
-
-[click] 再看 B1，DeepSeek-V3 的做法，也是我們整場的主基準。它不加任何 loss。每位專家掛一個 bias，可以想成「選擇加分」：挑 Top-4 的時候用分數加 bias，太忙的專家加分每一步往下調，太閒的往上調。所以平衡只影響「選誰」，沒有任何平衡梯度進 router，router 的權重只從語言模型的 loss 學。
-
-下一頁把兩者並排寫成公式，並說明為什麼 B1 是主基準。
--->
-
----
-layout: default
----
-
-# 主基準 B1：下一章每種 router 都拿來和它比
-
-<div class="compact anchor mt-6">
-
-| | 打分 | 平衡 |
-|---|---|---|
-| <span class="sw gray" />經典配方 B0 | softmax：32 個分數互相競爭 | Aux loss：$\mathcal{L}_{\text{aux}} = \alpha E \sum_i f_i P_i$，梯度進 router |
-| <span class="sw blue" />主基準 B1 | sigmoid：各專家分數獨立 | bias += rate · sign(平均負載 − 自己的負載)<br>只用來挑 <span class="nowrap">Top-4</span>，不進合併權重 |
-
-</div>
-
-<p class="small muted mt-3">fᵢ：專家 i 實際分到的 token 比例。Pᵢ：router 給專家 i 的平均機率。E = 32 位專家。α 是 Aux loss 的係數，rate 是 bias 每步調整的幅度。</p>
-
-<div class="anchor-notes">
-  <p>B1 是參照點：下一章 14 種 router 的成績，都寫成和 B1 的差距。</p>
-  <p>B0 相對 B1 同時換了打分和平衡兩件事，所以兩者的差距不能歸給其中任何一項。</p>
-</div>
-
-<style>
-.anchor table {
+.bal-note {
+  margin: 0.9rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--google-border);
   font-size: 17px;
-}
-.anchor td:first-child {
-  white-space: nowrap;
-}
-.anchor .nowrap {
-  white-space: nowrap;
-}
-.anchor-notes {
-  margin-top: 1.6rem;
-  font-size: 19px;
   line-height: 1.5;
 }
-.anchor-notes p {
-  margin: 0 0 0.7rem;
-}
 </style>
 
 <!--
-這頁回答：兩個基準的精確定義，以及為什麼 B1 是主基準。
+這頁回答：怎麼讓 token 平均分給各位專家，以及我們拿誰當主基準。業界有兩種主流做法，也就是我們的兩個基準。
 
-上一頁的兩種做法寫成表。B0 用 softmax 打分，32 個分數互相競爭；平衡靠 Aux loss，公式裡 f 是每位專家實際收到的 token 比例，P 是 router 給它的平均機率，兩者乘起來加總。f 是數出來的、不可微，所以梯度全部從 P 這一邊流進 router。Ch5 會再回到這個公式。
+先看 B0，Switch Transformer 和 GShard 的經典配方。它用 softmax 打分，32 個分數互相競爭；平衡靠在總 loss 裡多加一項 Aux loss，負載越不平均，這一項越大。它的公式是把每位專家實際收到的 token 比例，乘上 router 給它的平均機率，再加總。實際比例是數出來的、不可微，所以梯度全部從機率這一邊流進 router。重點在圖下方那條線：平衡 loss 的梯度直接流進 router 的權重。也就是說 router 一邊學怎麼分派才能降低語言模型的 loss，一邊被平衡目標拉著走，兩股力量可能互相拉扯。Ch4 會把這個公式寫出來細看。
 
-B1 用各自獨立的 sigmoid 打分；平衡靠 bias，每一步照這條規則更新：負載高於平均的專家 bias 往下調，低於平均的往上調。bias 只用來挑 Top-4，合成輸出時的權重不含 bias。
+[click] 再看 B1，DeepSeek-V3 的做法。它用各自獨立的 sigmoid 打分，而且不加任何 loss。每位專家掛一個 bias，可以想成「選擇加分」：挑 Top-4 的時候用分數加 bias；每一步，負載高於平均的專家 bias 往下調一小格，低於平均的往上調一小格。bias 只用來挑 Top-4，合成輸出時的權重不含 bias。所以平衡只影響「選誰」，沒有任何平衡梯度進 router，router 的權重只從語言模型的 loss 學。
 
-整場以 B1 當參照點：下一章 14 種 router 的 loss 都寫成比 B1 高或低多少。
+[click] 整場以 B1 當參照點：下一章 14 種 router 的 loss 都寫成比 B1 高或低多少。要提醒一點：B0 相對 B1 一次改了兩件事，打分和平衡都換了。所以 B0 和 B1 的差距不能歸因給其中任何一項。
 
-要提醒一點：B0 相對 B1 一次改了兩件事，打分和平衡都換了。所以 B0 和 B1 的差距不能歸因給其中任何一項。
+下一頁看所有實驗共用的模型和訓練條件。
 
 如果被問到：
 為什麼合併權重不含 bias？因為 bias 只是為了調配流量；如果也進到加權，就等於直接改了模型的輸出。
@@ -328,7 +283,7 @@ layout: default
 <!--
 這頁回答：所有實驗是在什麼樣的模型和訓練條件下跑的。我們把這個設定叫 S-scale，後面會一直出現。
 
-先建立尺度感：這是一個小模型，12 層，後面講第幾層時寫成 L0 到 L11，L0 就是最靠近輸入的第一層。B1 總共五億八千多萬參數，但每個 token 實際用到的只有一億八千多萬，這就是 Sparse MoE 的意思。router 非常小，12 層加起來只有 29 萬 5 千個參數，佔總參數的 0.05%。第一題「學一個 router 值多少」，問的就是這 0.05% 的價值。
+先建立尺度感：這是一個小模型，12 層，後面講第幾層時寫成 L0 到 L11，L0 就是最靠近輸入的第一層。B1 總共五億八千多萬參數，但每個 token 實際用到的只有一億八千多萬，這就是 Sparse MoE 的意思。router 非常小，12 層加起來只有 29 萬 5 千個參數，佔總參數的 0.05%。Ch. 2「學一個 router 值多少」，問的就是這 0.05% 的價值。
 
 下面兩個訓練量要記住。2.5B tokens 是便宜的版本，拿來掃超參數和做後半段的機制實驗；10B tokens 是下一章主比較用的，每組 2 個 seed。後面看到 3.0 開頭的 loss 通常是 10B，3.2 開頭的是 2.5B，兩者不能直接比。
 
@@ -339,17 +294,17 @@ seed 大家都熟：同一設定換隨機種子重跑。同一設定的 seed 之
 
 ---
 layout: default
-clicks: 1
+clicks: 2
 ---
 
 # 下游 benchmark 分不出 router，held-out loss 可以
 
 <div class="fr-grid">
 <div class="fr-text">
-  <p><b>下游 bpb</b>：換 seed 重跑的變動比 router 之間的差還大。答對率則接近亂猜。</p>
+  <p><b>下游 bpb</b>：模型讀 benchmark 題目文字時，每個 byte 花幾個 bit，越低越好。換 seed 重跑的變動比 router 之間的差還大；答對率則接近亂猜。</p>
   <p class="muted">F 值 = router 之間的差異 ÷ 同一 router 換 seed 的差異。bpb 的 F ≈ 0.6，小於 1，量不出誰好。</p>
-  <p v-click="1"><b>held-out loss</b>：在訓練沒看過的同分布文件上算的 next-token 交叉熵（nats/token）。F ≈ 200，差異遠大於 seed 雜訊。</p>
-  <p v-click="1" class="muted">兩種量尺排出的名次，相關係數只有 −0.02。</p>
+  <p v-click="1"><b>held-out loss</b>：在訓練沒看過的同分布文件（41.8M tokens）上算的 next-token 交叉熵，單位 nats/token，越低越好。F ≈ 200。</p>
+  <p v-click="2"><b>雜訊門檻 0.003 nats</b>：換 seed 的標準差是 0.0015 nats，兩組 2-seed 平均要差超過它的 2 倍，才算真的不同。</p>
 </div>
 <Ch1FRatio vt="ch1-fratio" :at="$clicks" :width="430" />
 </div>
@@ -382,9 +337,9 @@ clicks: 1
 
 回頭對照：用 held-out loss 給 11 個 router 排名，跟 bpb 的排名相關係數是 −0.02，幾乎是零。如果當初只看 bpb，排出來的名次跟真正的品質差異毫無關係。
 
-後面判斷「兩個方法差多少才算不同」，規則是兩組 2-seed 平均差超過 0.003 nats，由 0.0015 的 seed 標準差推得。
+[click] 最後是後面整場都會用的判斷規則：兩個方法差多少才算不同。每種方法跑 2 個 seed 取平均；兩組 2-seed 平均相減，這個差的標準誤剛好也是 0.0015 nats。差距超過 2 倍標準誤，也就是大約 0.003 nats，才算超出 seed 雜訊。後面圖上的灰帶，以及 z 值，就是差距除以 0.0015，都是這條規則。
 
 如果被問到：
-下游任務不重要嗎？重要，但在這個尺度它量不出 router 之間的差別；Ch6 仍會報 basic_skills 當旁證。
+下游任務不重要嗎？重要，但在這個尺度它量不出 router 之間的差別；Ch4 仍會報 basic_skills 當旁證。
 bpb 的標準差和 loss 的標準差單位不同，能直接比嗎？不能，所以我們比的是 F 這個無單位的比值。
 -->
