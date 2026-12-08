@@ -17,7 +17,6 @@ defineProps<{
         {{ calloutKicker }}
       </div>
       <slot name="right" />
-      <div class="google-mini-rail" aria-hidden="true" />
     </div>
   </div>
 </template>

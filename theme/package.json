@@ -17,7 +17,7 @@
       "canvasWidth": 980,
       "fonts": {
         "sans": "Google Sans,Product Sans,Noto Sans TC Deck,Microsoft JhengHei,Arial",
-        "mono": "Roboto Mono,SFMono-Regular,Consolas,monospace",
+        "mono": "Roboto Mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
         "local": "Google Sans,Product Sans,Noto Sans TC Deck,Noto Serif TC Deck,Microsoft JhengHei,PMingLiU,Roboto Mono,SFMono-Regular,Consolas",
         "provider": "none",
         "weights": "400,500,600,700",

@@ -11,7 +11,6 @@ defineProps<{
         {{ kicker }}
       </div>
       <slot />
-      <div class="google-mini-rail" aria-hidden="true" />
     </div>
   </div>
 </template>

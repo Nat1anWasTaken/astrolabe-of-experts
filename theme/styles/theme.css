@@ -23,7 +23,7 @@
   --slidev-theme-primary: var(--google-blue);
   --slidev-code-background: #f7f8fa;
   --slidev-code-foreground: var(--google-ink);
-  --slidev-code-font-family: 'Roboto Mono', SFMono-Regular, Consolas, monospace;
+  --slidev-code-font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Shared slide frame: every layout uses the same outer padding */
   --google-slide-padding: 2.5rem 4rem 1.5rem;
 }

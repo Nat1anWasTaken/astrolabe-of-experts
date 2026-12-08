@@ -64,6 +64,7 @@ SCAN_GLOBS = [
     'theme/components/*.vue',
     'layouts/*.vue',
     'components/**/*.vue',
+    'components/**/*.ts',
     'data/*.json',
 ]
 

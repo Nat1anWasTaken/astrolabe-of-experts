@@ -1,12 +1,14 @@
 <script setup lang="ts">
 type Accent = 'blue' | 'red' | 'yellow' | 'green'
 
+// Card icons render only when `cardNumbers` is given: numbering is kept for
+// cards the talk refers back to by number, never as decoration.
 const props = withDefaults(defineProps<{
   cardColors?: Accent[]
   cardNumbers?: string[]
 }>(), {
   cardColors: () => ['blue', 'red', 'green'],
-  cardNumbers: () => ['01', '02', '03'],
+  cardNumbers: () => [],
 })
 </script>
 
@@ -16,23 +18,11 @@ const props = withDefaults(defineProps<{
       <slot />
     </div>
     <div class="google-card-grid">
-      <div class="google-card">
-        <div class="google-card-icon" :class="props.cardColors[0] || 'blue'">
-          {{ props.cardNumbers[0] || '01' }}
+      <div v-for="n in 3" :key="n" class="google-card">
+        <div v-if="props.cardNumbers[n - 1]" class="google-card-icon" :class="props.cardColors[n - 1] || 'blue'">
+          {{ props.cardNumbers[n - 1] }}
         </div>
-        <slot name="card1" />
-      </div>
-      <div class="google-card">
-        <div class="google-card-icon" :class="props.cardColors[1] || 'red'">
-          {{ props.cardNumbers[1] || '02' }}
-        </div>
-        <slot name="card2" />
-      </div>
-      <div class="google-card">
-        <div class="google-card-icon" :class="props.cardColors[2] || 'green'">
-          {{ props.cardNumbers[2] || '03' }}
-        </div>
-        <slot name="card3" />
+        <slot :name="`card${n}`" />
       </div>
     </div>
   </div>
